@@ -1,0 +1,122 @@
+﻿=== DATE ===
+Thu Dec 17 20:05:06 HKT 2026
+=== UNAME ===
+Linux kindle 2.6.26-rt-lab126 #5 Sat Sep 1 14:28:26 PDT 2012 armv6l unknown
+=== MOUNT ===
+rootfs on / type rootfs (rw)
+/dev/root on / type ext3 (ro,noatime,nodiratime,data=ordered)
+proc on /proc type proc (rw)
+sysfs on /sys type sysfs (rw)
+tmpfs on /dev type tmpfs (rw,mode=755)
+devpts on /dev/pts type devpts (rw,gid=5,mode=620)
+rwfs on /mnt/rwfs type tmpfs (rw,size=32768k)
+shm on /dev/shm type tmpfs (rw)
+rwfs on /var type tmpfs (rw,size=32768k)
+/dev/mmcblk0p2 on /var/local type ext3 (rw,sync,errors=continue,data=ordered)
+fsp on /mnt/us type fuse.fsp (rw,nosuid,nodev,noatime,user_id=0,group_id=0)
+fsp on /opt/amazon/screen_saver/600x800 type fuse.fsp (rw,nosuid,nodev,noatime,user_id=0,group_id=0)
+usbfs on /proc/bus/usb type usbfs (rw)
+/dev/loop/0 on /mnt/base-us type vfat (rw,noexec,noatime,nodiratime,fmask=0022,dmask=0022,codepage=cp437,iocharset=iso8859-1,shortname=mixed,utf8)
+=== DF ===
+Filesystem                Size      Used Available Use% Mounted on
+/dev/mmcblk0p1          646.8M    511.6M    109.2M  82% /
+tmpfs                   125.3M     20.0k    125.2M   0% /dev
+rwfs                     32.0M    356.0k     31.7M   1% /mnt/rwfs
+shm                     125.3M         0    125.3M   0% /dev/shm
+rwfs                     32.0M    356.0k     31.7M   1% /var
+/dev/mmcblk0p2           23.2M      2.1M     20.0M   9% /var/local
+fsp                       3.1G    104.2M      3.0G   3% /mnt/us
+fsp                       3.1G    104.2M      3.0G   3% /opt/amazon/screen_saver/600x800
+/dev/loop/0               3.1G    104.2M      3.0G   3% /mnt/base-us
+=== PARTITIONS ===
+major minor  #blocks  name
+
+   7     0    3205336 loop0
+ 179     0    3907584 mmcblk0
+ 179     1     665628 mmcblk0p1
+ 179     2      24576 mmcblk0p2
+ 179     3       8192 mmcblk0p3
+ 179     4    3205344 mmcblk0p4
+=== FREE ===
+             total       used       free     shared    buffers     cached
+Mem:           250        146        103          0         14         51
+-/+ buffers/cache:         80        169
+Swap:            0          0          0
+=== BATTERY ===
+88%
+=== INPUTS ===
+I: Bus=0019 Vendor=0000 Product=0000 Version=0000
+N: Name="mxckpd"
+P: Phys=
+S: Sysfs=/devices/virtual/input/input1
+U: Uniq=
+H: Handlers=event0 
+B: EV=100003
+B: KEY=2 c0000000 40000800 40002140 0 317f47f d3ff4ffd
+
+I: Bus=0019 Vendor=0000 Product=0000 Version=0000
+N: Name="fiveway"
+P: Phys=
+S: Sysfs=/devices/virtual/input/input2
+U: Uniq=
+H: Handlers=event1 
+B: EV=3
+B: KEY=4 0 0 1680 0 0 0
+
+I: Bus=0019 Vendor=0000 Product=0000 Version=0000
+N: Name="volume"
+P: Phys=
+S: Sysfs=/devices/virtual/input/input3
+U: Uniq=
+H: Handlers=event2 
+B: EV=3
+B: KEY=c0000 0 0 0
+
+=== MNT_US ===
+drwxr-xr-x   15 root     root         8192 Dec 17 19:40 .
+drwxr-xr-x    8 root     root         1024 Oct  8  2012 ..
+drwxr-xr-x    2 root     root         8192 Nov 18  2011 .active-content-data
+-rwxr-xr-x    1 root     root            0 Dec 17 19:40 DONT_HALT_ON_REPAIR
+drwxr-xr-x    2 root     root         8192 Jul 26  2015 System Volume Information
+drwxr-xr-x    2 root     root         8192 Nov 25  2010 audible
+drwxr-xr-x    3 root     root         8192 Dec 17  2025 developer
+drwxr-xr-x    5 root     root        65536 Nov 10  2025 documents
+-rwxr-xr-x    1 root     root          249 Jan  8  2021 driveinfo.calibre
+drwxr-xr-x    4 root     root         8192 Dec 17  2025 extensions
+-rwxr-xr-x    1 root     root          392 Jan 29  2021 info.txt
+-rwxr-xr-x    1 root     root        29856 Nov 19  2011 kindle_collections_path_cache.calibre
+drwxr-xr-x    4 root     root         8192 Nov 10  2025 linkjail
+drwxr-xr-x    7 root     root         8192 Dec 17 19:00 linkss
+-rwxr-xr-x    1 root     root        47602 Jan  8  2021 metadata.calibre
+drwxr-xr-x    2 root     root         8192 Dec 17 19:15 modern_os
+drwxr-xr-x    2 root     root         8192 Dec 17  2025 mrpackages
+drwxr-xr-x    2 root     root         8192 Nov 25  2010 music
+drwxr-xr-x    4 root     root         8192 Dec 17 20:04 system
+drwxr-xr-x   10 root     root         8192 Dec 17 19:40 usbnet
+=== EXTENSIONS ===
+drwxr-xr-x    4 root     root         8192 Dec 17  2025 .
+drwxr-xr-x   15 root     root         8192 Dec 17 19:40 ..
+-rwxr-xr-x    1 root     root           54 Dec 17  2025 KUAL.cfg
+drwxr-xr-x    6 root     root         8192 Dec 18  2026 MRInstaller
+drwxr-xr-x    3 root     root         8192 Dec 17  2025 usbnet
+=== DOCUMENTS ===
+-rwxr-xr-x    1 root     root       536852 Apr 28  2021 -asin_0684F3DF278740C8B8B84E5AD5880458-type_PDOC-v_0.azw
+drwxr-xr-x    2 root     root         8192 Nov 10  2025 -asin_0684F3DF278740C8B8B84E5AD5880458-type_PDOC-v_0.sdr
+-rwxr-xr-x    1 root     root       537928 Apr 28  2021 -asin_96B7DDB204894769A7A2B3F77110A44B-type_PDOC-v_0.azw
+-rwxr-xr-x    1 root     root       539480 Apr 28  2021 -asin_99BFA21D44D24426BAFF6A97758967FA-type_PDOC-v_0.azw
+-rwxr-xr-x    1 root     root          268 Sep  1  2023 -asin_99BFA21D44D24426BAFF6A97758967FA-type_PDOC-v_0.mbp
+-rwxr-xr-x    1 root     root       517120 Apr 28  2021 -asin_B3852F41636C4EF4936E7176E0388F58-type_PDOC-v_0.azw
+-rwxr-xr-x    1 root     root       543320 Apr 28  2021 -asin_EFD05C9048A1427A9702E5B95A293481-type_PDOC-v_0.azw
+-rwxr-xr-x    1 root     root          268 Jul  3  2025 -asin_EFD05C9048A1427A9702E5B95A293481-type_PDOC-v_0.mbp
+drwxr-xr-x    5 root     root        65536 Nov 10  2025 .
+drwxr-xr-x   15 root     root         8192 Dec 17 19:40 ..
+-rwxr-xr-x    1 root     root      4235895 Oct 27  2021 Frank Herbert s Dune Saga Collec-asin_56C1A9DDD55B4ABB91F2F2DE623360B5-type_PDOC-v_0.azw
+-rwxr-xr-x    1 root     root          304 Jan 30  2023 Frank Herbert s Dune Saga Collec-asin_56C1A9DDD55B4ABB91F2F2DE623360B5-type_PDOC-v_0.mbp
+drwxr-xr-x    2 root     root         8192 Jan 26  2023 Harry Potter
+-rwxr-xr-x    1 root     root          268 Jan 19  2023 Harry Potter and the Sorcerer's Stone - J.K. Rowling.mbp
+-rwxr-xr-x    1 root     root       131069 Apr 20  2025 KUAL-KDK-1.0.azw2
+-rwxr-xr-x    1 root     root          268 Aug  6  2022 ???脫?皝?mbp
+-rwxr-xr-x    1 root     root      2091484 Jun  4  2022 ???脫?皝?prc
+-rwxr-xr-x    1 root     root          256 Jan 18  2023 ?⊿?撜?mbp
+-rwxr-xr-x    1 root     root       469904 Jun  2  2023 ?⊿?撜?prc
+drwxr-xr-x    2 root     root         8192 Mar 12  2025 暺?
