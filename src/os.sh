@@ -1,9 +1,10 @@
 #!/bin/sh
-# Kindle 3 Modern OS Shell (v0.3)
+# Kindle 3 Modern OS Shell (v0.3.1)
 # Runs inside /mnt/us/modern_os/ via safe_run.sh — never touches /
+# Reads raw 16-byte Linux input_event structs directly from /dev/input/event0
+# (zero stdio buffering, instant key response, clean exit on Q).
 
 FBINK="/mnt/us/usbnet/bin/fbink"
-EVTEST="/mnt/us/usbnet/bin/evtest"
 FONT_B="/usr/java/lib/fonts/Helvetica_LT_75_Bold.ttf"
 FONT_R="/usr/java/lib/fonts/Helvetica_LT_65_Medium.ttf"
 FONT_S="/usr/java/lib/fonts/Caecilia_LT_65_Medium.ttf"
@@ -18,7 +19,7 @@ draw_header() {
 
   $FBINK -q -k -B WHITE -b
   $FBINK -q -k top=0,left=0,width=600,height=48 -B BLACK -b
-  $FBINK -q -b -h -t regular=$FONT_B,px=18,top=13,left=20 "MODERN OS  v0.3"
+  $FBINK -q -b -h -t regular=$FONT_B,px=18,top=13,left=20 "MODERN OS  v0.3.1"
   $FBINK -q -b -h -t regular=$FONT_R,px=16,top=15,left=290 "$IP  |  $TIME  |  BAT $BAT"
 }
 
@@ -101,7 +102,7 @@ draw_system() {
   $FBINK -q -b -C BLACK -B GRAYE -t regular=$FONT_R,px=18,top=346,left=56 "Uptime:          $UP"
   $FBINK -q -b -C BLACK -B GRAYE -t regular=$FONT_R,px=18,top=388,left=56 "Kernel:          $(uname -r) ($(uname -m))"
   $FBINK -q -b -C BLACK -B GRAYE -t regular=$FONT_R,px=18,top=430,left=56 "Safety Lock:     Root RO, Watchdog ON"
-  $FBINK -q -b -C BLACK -B GRAYE -t regular=$FONT_R,px=18,top=472,left=56 "Keypad Input:    $KEYDEV"
+  $FBINK -q -b -C BLACK -B GRAYE -t regular=$FONT_R,px=18,top=472,left=56 "Keypad Input:    $KEYDEV (raw 16B)"
 
   $FBINK -q -k top=740,left=0,width=600,height=60 -B GRAYD -b
   $FBINK -q -b -C BLACK -B GRAYD -t regular=$FONT_R,px=16,top=760,left=36 "[H] Home   [S] Refresh Stats   [Q] Quit"
@@ -110,18 +111,24 @@ draw_system() {
 
 mkdir -p "$BOOKS_DIR"
 draw_home
-echo "Modern OS v0.3 ready! Waiting for physical keys..."
+echo "Modern OS v0.3.1 ready! Listening on $KEYDEV..."
 
-$EVTEST "$KEYDEV" | while read -r line; do
-  case "$line" in
-    *"value 1"*)
-      case "$line" in
-        *"(KEY_L)"*) draw_library ;;
-        *"(KEY_S)"*) draw_system ;;
-        *"(KEY_H)"*) draw_home ;;
-        *"(KEY_R)"*) draw_home ;;
-        *"(KEY_Q)"*) exit 0 ;;
-      esac
-      ;;
-  esac
+# Open keypad device on FD 3 so commands inside loop never consume key events.
+exec 3< "$KEYDEV"
+while true; do
+  EV=$(dd <&3 bs=16 count=1 2>/dev/null | hexdump -v -d)
+  [ -z "$EV" ] && break
+  set -- $EV
+  # 32-bit ARM input_event (16 bytes): $1=off $2..$5=time $6=type $7=code $8=val_lo $9=val_hi
+  if [ "$6" = "00001" ] && [ "$8" = "00001" ]; then
+    case "$7" in
+      00038) draw_library ;; # KEY_L (38)
+      00031) draw_system ;;  # KEY_S (31)
+      00035) draw_home ;;    # KEY_H (35)
+      00019) draw_home ;;    # KEY_R (19)
+      00016) break ;;        # KEY_Q (16)
+    esac
+  fi
 done
+exec 3<&-
+exit 0
