@@ -39,7 +39,7 @@ trap 'cleanup; exit 0' INT TERM
 
 draw_header() {
   TITLE="$1"
-  [ -z "$TITLE" ] && TITLE="MODERN OS  v0.6"
+  [ -z "$TITLE" ] && TITLE="MODERN OS  v0.6.1"
   BAT=$(gasgauge-info -s 2>/dev/null || echo "--%")
   TIME=$(date +%H:%M)
   IP=$(ifconfig wlan0 2>/dev/null | awk '/inet addr:/{sub(/addr:/,"",$2); print $2}')
@@ -72,7 +72,7 @@ draw_home() {
   FULL_FLASH="$1"
   SCREEN="home"
   rm -f "$HANDOFF_FILE"
-  draw_header "MODERN OS  v0.6"
+  draw_header "MODERN OS  v0.6.1"
   $FBINK -q -b -t regular=$FONT_B,px=36,top=76,left=36 -- "Welcome, Steven." </dev/null
   $FBINK -q -b -C GRAY5 -t regular=$FONT_S,px=18,top=126,left=36 -- "Hybrid Shell  |  Kindle OS Reader + Smart Plugins" </dev/null
   $FBINK -q -k top=164,left=36,width=528,height=2 -B GRAY8 -b </dev/null
@@ -177,7 +177,7 @@ speak_snippet() {
   MSG="$1"
   TTS_STATUS="Sending to Kindle TTS..."
   draw_tts
-  RESULT=$(printf '{ "text" : "%s" }\n' "$MSG" | lipc-hash-prop com.lab126.ttsd playSnippetNow 2>&1)
+  RESULT=$(printf '{ text = "%s" }\n' "$MSG" | lipc-hash-prop com.lab126.ttsd playSnippetNow 2>&1)
   RC=$?
   if [ "$RC" -eq 0 ]; then
     TTS_STATUS="Spoken via ttsd (Voice: Tom)"
