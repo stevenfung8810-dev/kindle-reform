@@ -7,6 +7,8 @@ local.env
 .keys/
 Microsoft/
 dashboard/.edge_tmp/
+dashboard/.build/
 dashboard/rendered.html
 dashboard/dashboard.png
+dashboard/dashboard_bundle.tar
 

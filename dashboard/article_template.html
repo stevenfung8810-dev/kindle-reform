@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=600, height=800, initial-scale=1.0" />
+<title>Kindle 3 News Reader</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 600px; height: 800px; overflow: hidden;
+    background: #ffffff; color: #000000;
+    font-family: "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 600px; height: 800px; padding: 18px 22px 14px 22px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2.5px solid #000; padding-bottom: 10px;
+  }
+  .tag-wrap { display: flex; align-items: center; gap: 8px; }
+  .key-pill {
+    background: #000; color: #fff; font-size: 16px; font-weight: 900;
+    padding: 3px 10px; border-radius: 5px;
+  }
+  .cat-text { font-size: 15px; font-weight: 800; color: #222; }
+  .pub-time { font-size: 13px; font-weight: 700; color: #444; }
+
+  .headline {
+    font-size: 24px; font-weight: 900; line-height: 1.35;
+    letter-spacing: 0.2px;
+  }
+  .meta-bar {
+    display: flex; gap: 8px; align-items: center;
+    padding-bottom: 10px; border-bottom: 1.5px solid #999;
+  }
+  .src-pill {
+    font-size: 12.5px; font-weight: 800; background: #eaeaea;
+    border: 1px solid #555; border-radius: 4px; padding: 2px 8px;
+  }
+
+  .body-area {
+    flex: 1; min-height: 0; overflow: hidden;
+    font-size: 18px; font-weight: 600; line-height: 1.65;
+    color: #111;
+  }
+  .body-area p { margin-bottom: 14px; }
+  .related-title {
+    font-size: 13px; font-weight: 900; text-transform: uppercase;
+    color: #333; margin-top: 8px; margin-bottom: 8px;
+    border-bottom: 1px solid #ccc; padding-bottom: 4px;
+  }
+  .related-item {
+    font-size: 15.5px; font-weight: 700; line-height: 1.45;
+    padding-left: 10px; border-left: 3px solid #333; margin-bottom: 9px;
+  }
+
+  .footer {
+    border-top: 2px solid #000; padding-top: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 800;
+  }
+  .footer-left { display: flex; align-items: center; gap: 6px; }
+  .footer-key {
+    background: #000; color: #fff; padding: 2px 7px;
+    border-radius: 4px; font-size: 11px;
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="top-bar">
+      <div class="tag-wrap">
+        <span class="key-pill">{{KEY_LETTER}}</span>
+        <span class="cat-text">{{CATEGORY}}</span>
+      </div>
+      <div class="pub-time">{{PUB_TIME}}</div>
+    </div>
+
+    <div class="headline">{{HEADLINE}}</div>
+
+    <div class="meta-bar">
+      <span class="src-pill">{{SOURCE_NAME}}</span>
+      <span class="pub-time">新聞詳情 {{IDX_NUM}} / 8</span>
+    </div>
+
+    <div class="body-area">
+      {{ARTICLE_BODY}}
+    </div>
+
+    <div class="footer">
+      <div class="footer-left">
+        <span class="footer-key">Back</span> 回主頁
+        <span class="footer-key">&lt; / &gt;</span> 上/下一則
+        <span class="footer-key">Vol / Q</span> 返回閱讀
+      </div>
+      <div>{{UPDATED_AT}} HKT</div>
+    </div>
+  </div>
+</body>
+</html>

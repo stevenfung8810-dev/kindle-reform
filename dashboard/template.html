@@ -33,289 +33,131 @@
     border-bottom: 2.5px solid #000;
     padding-bottom: 8px;
   }
-  .date-block {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .date-main {
-    font-size: 18px;
-    font-weight: 800;
-    letter-spacing: 0.3px;
-  }
-  .date-sub {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #333;
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-  }
-  .clock {
-    font-size: 42px;
-    font-weight: 900;
-    line-height: 1;
-    letter-spacing: -1px;
-  }
-  .status-block {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 4px;
-  }
-  .bat-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 15px;
-    font-weight: 800;
-  }
+  .date-block { display: flex; flex-direction: column; gap: 2px; }
+  .date-main { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
+  .date-sub { font-size: 11.5px; font-weight: 700; color: #333; letter-spacing: 0.5px; }
+  .clock { font-size: 42px; font-weight: 900; line-height: 1; letter-spacing: -1px; }
+  .status-block { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .bat-row { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; }
   .bat-icon {
-    width: 28px;
-    height: 14px;
-    border: 2px solid #000;
-    border-radius: 2px;
-    padding: 1.5px;
-    position: relative;
-    display: flex;
-    align-items: center;
+    width: 28px; height: 14px; border: 2px solid #000; border-radius: 2px;
+    padding: 1.5px; position: relative; display: flex; align-items: center;
   }
   .bat-icon::after {
-    content: "";
-    position: absolute;
-    right: -4px;
-    top: 2px;
-    width: 3px;
-    height: 6px;
-    background: #000;
+    content: ""; position: absolute; right: -4px; top: 2px;
+    width: 3px; height: 6px; background: #000;
   }
-  .bat-fill {
-    height: 100%;
-    background: #000;
-  }
+  .bat-fill { height: 100%; background: #000; }
   .wifi-tag {
-    font-size: 11px;
-    font-weight: 700;
-    background: #e5e5e5;
-    padding: 2px 7px;
-    border-radius: 4px;
-    border: 1px solid #888;
+    font-size: 11px; font-weight: 700; background: #e5e5e5;
+    padding: 2px 7px; border-radius: 4px; border: 1px solid #888;
   }
 
   /* 2. Top Bento Row: Weather + Currently Reading */
-  .top-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
+  .top-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .card {
-    border: 1.8px solid #111;
-    border-radius: 8px;
-    padding: 9px 11px;
-    background: #fff;
+    border: 1.8px solid #111; border-radius: 8px;
+    padding: 9px 11px; background: #fff;
   }
   .card-label {
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-    color: #222;
-    border-bottom: 1px solid #bbb;
-    padding-bottom: 4px;
-    margin-bottom: 7px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.6px; color: #222; border-bottom: 1px solid #bbb;
+    padding-bottom: 4px; margin-bottom: 7px;
+    display: flex; justify-content: space-between; align-items: center;
   }
-  .weather-main {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 6px;
-  }
-  .temp-big {
-    font-size: 36px;
-    font-weight: 900;
-    line-height: 1;
-  }
-  .weather-cond {
-    font-size: 15px;
-    font-weight: 800;
-    text-align: right;
-  }
-  .pill-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
+  .weather-main { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+  .temp-big { font-size: 36px; font-weight: 900; line-height: 1; }
+  .weather-cond { font-size: 15px; font-weight: 800; text-align: right; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
   .pill {
-    font-size: 11.5px;
-    font-weight: 700;
-    background: #eaeaea;
-    border: 1px solid #666;
-    border-radius: 4px;
-    padding: 2px 6px;
+    font-size: 11.5px; font-weight: 700; background: #eaeaea;
+    border: 1px solid #666; border-radius: 4px; padding: 2px 6px;
   }
 
   /* Currently Reading Card */
-  .book-wrap {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-  }
+  .book-wrap { display: flex; gap: 10px; align-items: flex-start; }
   .book-spine {
-    width: 34px;
-    height: 52px;
-    border: 2px solid #000;
-    border-left: 6px solid #000;
-    border-radius: 3px;
-    background: #f0f0f0;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
-    font-weight: 900;
+    width: 34px; height: 52px; border: 2px solid #000; border-left: 6px solid #000;
+    border-radius: 3px; background: #f0f0f0; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 900;
   }
-  .book-info {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-  }
+  .book-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .book-title {
-    font-size: 14.5px;
-    font-weight: 800;
-    line-height: 1.25;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    font-size: 14.5px; font-weight: 800; line-height: 1.25;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .book-meta {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #444;
-  }
+  .book-meta { font-size: 11.5px; font-weight: 700; color: #444; }
 
   /* 3. Financial Indices Bar (4 Columns) */
-  .market-card {
-    border: 1.8px solid #111;
-    border-radius: 8px;
-    padding: 8px 10px;
-  }
-  .market-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-  }
+  .market-card { border: 1.8px solid #111; border-radius: 8px; padding: 8px 10px; }
+  .market-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .idx-box {
-    background: #f3f3f3;
-    border: 1px solid #888;
-    border-radius: 6px;
-    padding: 6px 7px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
+    background: #f3f3f3; border: 1px solid #888; border-radius: 6px;
+    padding: 6px 7px; display: flex; flex-direction: column; gap: 3px;
   }
-  .idx-name {
-    font-size: 11px;
-    font-weight: 800;
-    color: #222;
-  }
-  .idx-val {
-    font-size: 15px;
-    font-weight: 900;
-    letter-spacing: -0.3px;
-  }
+  .idx-name { font-size: 11px; font-weight: 800; color: #222; }
+  .idx-val { font-size: 15px; font-weight: 900; letter-spacing: -0.3px; }
   .idx-chg {
-    font-size: 11.5px;
-    font-weight: 800;
-    padding: 1px 5px;
-    border-radius: 3px;
-    align-self: flex-start;
+    font-size: 11.5px; font-weight: 800; padding: 1px 5px;
+    border-radius: 3px; align-self: flex-start;
   }
-  .idx-up {
-    background: #000;
-    color: #fff;
-  }
-  .idx-down {
-    background: #fff;
-    color: #000;
-    border: 1px solid #000;
-  }
+  .idx-up { background: #000; color: #fff; }
+  .idx-down { background: #fff; color: #000; border: 1px solid #000; }
 
-  /* 4. News Section (2 Columns: HK News | World News) */
+  /* 4. Interactive News Section (A-D HK | E-H World) */
   .news-grid {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    min-height: 0;
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-height: 0;
   }
   .news-card {
-    border: 1.8px solid #111;
-    border-radius: 8px;
-    padding: 9px 11px;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
+    border: 1.8px solid #111; border-radius: 8px; padding: 9px 11px;
+    display: flex; flex-direction: column; min-height: 0;
   }
   .news-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 2px;
+    list-style: none; display: flex; flex-direction: column;
+    justify-content: space-between; flex: 1; gap: 8px; margin-top: 2px;
   }
   .news-item {
-    font-size: 12.8px;
-    font-weight: 700;
-    line-height: 1.3;
-    padding-left: 9px;
-    border-left: 3px solid #111;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    display: flex; align-items: flex-start; gap: 7px;
+    padding-bottom: 7px; border-bottom: 1px dashed #bbb;
+  }
+  .news-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .key-badge {
+    width: 22px; height: 22px; border-radius: 4px;
+    background: #000; color: #fff; font-size: 13px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .news-body {
+    flex: 1; min-width: 0;
+    font-size: 13.5px; font-weight: 700; line-height: 1.32;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
   }
   .news-src {
-    display: inline-block;
-    font-size: 10px;
-    font-weight: 800;
-    color: #333;
-    background: #e8e8e8;
-    border-radius: 3px;
-    padding: 0px 4px;
-    margin-left: 4px;
-    vertical-align: middle;
+    display: inline-block; font-size: 10px; font-weight: 800; color: #333;
+    background: #e8e8e8; border-radius: 3px; padding: 0px 4px;
+    margin-left: 4px; vertical-align: middle;
   }
 
   /* 5. Footer */
   .footer {
-    border-top: 2px solid #000;
-    padding-top: 6px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    font-weight: 800;
+    border-top: 2px solid #000; padding-top: 6px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; font-weight: 800;
   }
+  .footer-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .footer-key {
-    background: #000;
-    color: #fff;
-    padding: 2px 7px;
-    border-radius: 4px;
-    font-size: 11px;
+    background: #000; color: #fff; padding: 1.5px 6px;
+    border-radius: 4px; font-size: 10.5px;
   }
 </style>
 </head>
 <body>
   <div class="page">
-    <!-- HEADER -->
     <div class="header">
       <div class="date-block">
         <div class="date-main">{{DATE_STR}}</div>
-        <div class="date-sub">MODERN DASHBOARD v1.2</div>
+        <div class="date-sub">DASHBOARD v1.3 · PAGE 1 / 2</div>
       </div>
       <div class="clock">{{TIME_STR}}</div>
       <div class="status-block">
@@ -327,7 +169,6 @@
       </div>
     </div>
 
-    <!-- TOP BENTO: WEATHER + CURRENTLY READING -->
     <div class="top-grid">
       <div class="card">
         <div class="card-label">
@@ -359,22 +200,20 @@
       </div>
     </div>
 
-    <!-- FINANCIAL INDICES -->
     <div class="market-card">
       <div class="card-label">
         <span>全球主要指數</span>
-        <span>MARKET SNAPSHOT</span>
+        <span>按 &gt; 看更多市場與預報</span>
       </div>
       <div class="market-grid">
         {{MARKET_CARDS}}
       </div>
     </div>
 
-    <!-- NEWS SPLIT: HK + WORLD -->
     <div class="news-grid">
       <div class="news-card">
         <div class="card-label">
-          <span>香港新聞</span>
+          <span>香港新聞 [A-D]</span>
           <span>GOOGLE NEWS</span>
         </div>
         <ul class="news-list">
@@ -384,7 +223,7 @@
 
       <div class="news-card">
         <div class="card-label">
-          <span>國際新聞</span>
+          <span>國際新聞 [E-H]</span>
           <span>WORLD</span>
         </div>
         <ul class="news-list">
@@ -393,10 +232,14 @@
       </div>
     </div>
 
-    <!-- FOOTER -->
     <div class="footer">
-      <div><span class="footer-key">Vol / Q / Back</span> 返回閱讀 &nbsp;<span class="footer-key">R</span> 雲端刷新</div>
-      <div>更新 {{UPDATED_AT}} HKT</div>
+      <div class="footer-left">
+        <span class="footer-key">A-H</span> 看全文
+        <span class="footer-key">&lt; / &gt;</span> 換頁
+        <span class="footer-key">R</span> 刷新
+        <span class="footer-key">Vol / Q</span> 返回
+      </div>
+      <div>{{UPDATED_AT}} HKT</div>
     </div>
   </div>
 </body>

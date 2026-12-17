@@ -20,19 +20,20 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-cjk
 
-      - name: Build 600x800 Dashboard PNG
+      - name: Build Interactive 10-Page Dashboard Bundle
         run: |
-          python3 scripts/build-dashboard.py --cloud --no-push --out /tmp/dashboard.png
-          ls -lh /tmp/dashboard.png
+          python3 scripts/build-dashboard.py --cloud --no-push --out /tmp/dashboard.png --bundle /tmp/dashboard_bundle.tar
+          ls -lh /tmp/dashboard.png /tmp/dashboard_bundle.tar
 
-      - name: Publish dashboard.png to dashboard-data branch
+      - name: Publish bundle to dashboard-data branch
         run: |
           mkdir -p /tmp/gh-publish
           cp /tmp/dashboard.png /tmp/gh-publish/dashboard.png
+          cp /tmp/dashboard_bundle.tar /tmp/gh-publish/dashboard_bundle.tar
           cd /tmp/gh-publish
           git init -b dashboard-data
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dashboard.png
-          git commit -m "chore(dashboard): update PNG snapshot"
+          git add dashboard.png dashboard_bundle.tar
+          git commit -m "chore(dashboard): update interactive bundle"
           git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" dashboard-data:dashboard-data
