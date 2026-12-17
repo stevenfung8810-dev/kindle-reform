@@ -17,7 +17,7 @@
 - **開書交接限制**：`com.lab126.cvm` 對外 LIPC 介面只開放 `logMask`、`logLevel`、`insertKeystroke`、`xfsn`，沒有直接傳入路徑開書的 API。因此：
   - **推薦用法**：平時在原生 Kindle OS 選書與閱讀；需要 RSS 早報、AI 翻譯摘要、Obsidian 同步或 TTS 朗讀時切進 Modern OS，用完按 `Q` 瞬回書頁。
   - **選配交接**：Modern OS 內的 `My Books` 支援回主畫面並自動輸入英文書名搜尋（`evemu-event`）。
-- **內建 TTS 語音介面**：`com.lab126.tts`（預設語音 `Tom`、語速 `80`）與 `com.lab126.ttsd`（`playSnippetNow`、`enqueueSnippet`、`pause2`、`unpause2`、`cancelSnippetPlayback`）可用。`lipc-hash-prop` 規定語法為 `{ text = "..." }`（鍵名不加引號，用 `=` 而非 `:`）。
+- **內建 TTS 語音介面（暫標記為失敗／擱置）**：`com.lab126.tts`（預設語音 `Tom`、語速 `80`）與 `com.lab126.ttsd`（`playSnippetNow`）可查詢屬性，但直接由外部 Shell 透過 `lipc-hash-prop` 呼叫發聲尚未成功（先擱置，避免耗時卡關）。
 - **輸入裝置**：`/dev/input/event0`（QWERTY 鍵盤與兩側翻頁鍵）與 `/dev/input/event1`（五向鍵與中央確認鍵 `KEY_F24`），直接讀取原始 16-byte Linux 核心事件（避開 `evtest` 管線 4KB 緩衝凍結）。
 
 ## 3. 里程碑進度
