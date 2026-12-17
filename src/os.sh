@@ -119,10 +119,26 @@ watch_keys() {
         00033) echo "ART_f" ;;                  # F
         00034) echo "ART_g" ;;                  # G
         00035) echo "ART_h" ;;                  # H
+        00037) echo "TOGGLE_KUAL" ;;            # K: Hide/Show KUAL on bookshelf
       esac
     fi
   done
   exec 4<&-
+}
+
+toggle_kual() {
+  mkdir -p "$BASE_DIR/hidden"
+  KUAL_DOC="/mnt/us/documents/KUAL-KDK-1.0.azw2"
+  KUAL_HID="$BASE_DIR/hidden/KUAL-KDK-1.0.azw2"
+  if [ -f "$KUAL_DOC" ]; then
+    mv -f "$KUAL_DOC" "$KUAL_HID"
+    $FBINK -q -t regular=$FONT_B,px=15,top=768,left=20 -B BLACK -F WHITE -- " KUAL HIDDEN from Bookshelf (press K to restore) " </dev/null
+  elif [ -f "$KUAL_HID" ]; then
+    mv -f "$KUAL_HID" "$KUAL_DOC"
+    $FBINK -q -t regular=$FONT_B,px=15,top=768,left=20 -B BLACK -F WHITE -- " KUAL RESTORED to Bookshelf (press K to hide) " </dev/null
+  else
+    $FBINK -q -t regular=$FONT_B,px=15,top=768,left=20 -B BLACK -F WHITE -- " KUAL file not found " </dev/null
+  fi
 }
 
 rm -f "$FIFO"
@@ -183,6 +199,9 @@ while read -r ACT <&3; do
     ART_*)
       VIEW="${ACT#ART_}"
       draw_view
+      ;;
+    TOGGLE_KUAL)
+      toggle_kual
       ;;
   esac
 done
