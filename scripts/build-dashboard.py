@@ -1,33 +1,39 @@
 #!/usr/bin/env python3
 """
-Kindle 3 Modern Dashboard Builder (v1.0)
-Fetches live HKO Weather (Kwai Chung), 4 Market Indices (Nasdaq, S&P 500, Dow, HSI),
-RTHK HK & World News, and Kindle 3 live battery + currently reading book,
-renders dashboard/template.html -> 600x800 PNG via headless Edge, and pushes to Kindle 3.
+Kindle 3 Modern Dashboard Builder (v1.2)
+Fetches live HKO Weather (Kwai Chung), 4 Market Indices (HSI, Nasdaq, S&P 500, Dow),
+Google News HK (excluding RTHK) & World News, and optional Kindle 3 live telemetry,
+renders dashboard/template.html -> 600x800 PNG via headless Chrome/Edge,
+and optionally pushes to Kindle 3 over SSH.
 """
 
+import argparse
 import html
 import json
 import os
 import re
+import shutil
 import subprocess
-import sys
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE_PATH = REPO_ROOT / "dashboard" / "template.html"
 RENDERED_HTML = REPO_ROOT / "dashboard" / "rendered.html"
-OUTPUT_PNG = REPO_ROOT / "dashboard" / "dashboard.png"
+DEFAULT_OUTPUT_PNG = REPO_ROOT / "dashboard" / "dashboard.png"
 KEY_PATH = REPO_ROOT / ".keys" / "kindle_rsa"
 KINDLE_IP = os.environ.get("KINDLE_IP", "192.168.1.122")
 
+HKT = timezone(timedelta(hours=8))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 
+GOOGLE_NEWS_HK_RSS = "https://news.google.com/rss?hl=zh-HK&gl=HK&ceid=HK:zh-Hant"
+WORLD_NEWS_RSS = "https://rthk.hk/rthk/news/rss/c_expressnews_cinternational.xml"
 
-def fetch_url(url: str, timeout: int = 8) -> bytes:
+
+def fetch_url(url: str, timeout: int = 10) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read()
@@ -41,7 +47,6 @@ def get_hko_weather():
         temps = data.get("temperature", {}).get("data", [])
         station = "香港天文台"
         temp_val = "--"
-        # Priority order closest to Kwai Chung
         preferred = ["青衣", "荃灣可觀", "荃灣城門谷", "深水埗", "香港天文台"]
         temp_map = {item.get("place", ""): item.get("value", "--") for item in temps}
         for p in preferred:
@@ -61,7 +66,6 @@ def get_hko_weather():
                 rain_str = f"{mx} mm"
                 break
 
-        # Map icon code to concise Traditional Chinese label
         icons = data.get("icon", [])
         code = icons[0] if icons else 0
         icon_map = {
@@ -108,8 +112,38 @@ def get_index_quote(symbol: str, label: str):
         return {"label": label, "val": "--", "chg": "--", "up": True}
 
 
-def get_rss_headlines(url: str, limit: int = 4):
-    """Fetch top Traditional Chinese headlines from RTHK RSS."""
+def get_google_news_hk(limit: int = 6):
+    """Fetch Hong Kong headlines from Google News HK RSS, filtering out RTHK."""
+    try:
+        raw = fetch_url(GOOGLE_NEWS_HK_RSS)
+        root = ET.fromstring(raw)
+        items = []
+        for item in root.findall(".//item"):
+            t = item.findtext("title")
+            if not t:
+                continue
+            t = re.sub(r"\s+", " ", t).strip()
+            src = ""
+            if " - " in t:
+                headline, src = t.rsplit(" - ", 1)
+                headline = headline.strip()
+                src = src.strip()
+            else:
+                headline = t
+            # Filter out RTHK per user preference
+            if any(bad in src.upper() for bad in ("RTHK", "香港電台")):
+                continue
+            items.append((headline, src))
+            if len(items) >= limit:
+                break
+        return items or [("暫無新聞更新", "")]
+    except Exception as exc:
+        print(f"[warn] Google News HK RSS failed: {exc}")
+        return [("無法連線取得香港新聞", "")]
+
+
+def get_rss_headlines(url: str, limit: int = 6):
+    """Fetch top Traditional Chinese headlines from an RSS feed."""
     try:
         raw = fetch_url(url)
         root = ET.fromstring(raw)
@@ -118,13 +152,13 @@ def get_rss_headlines(url: str, limit: int = 4):
             t = item.findtext("title")
             if t:
                 t = re.sub(r"\s+", " ", t).strip()
-                titles.append(t)
+                titles.append((t, ""))
             if len(titles) >= limit:
                 break
-        return titles or ["暫無新聞更新"]
+        return titles or [("暫無新聞更新", "")]
     except Exception as exc:
         print(f"[warn] RSS {url} failed: {exc}")
-        return ["無法連線取得新聞"]
+        return [("無法連線取得新聞", "")]
 
 
 def get_kindle_live_state():
@@ -170,27 +204,37 @@ def get_kindle_live_state():
             else:
                 book_name = "個人傳送書籍 (PDOC)"
                 book_meta = "按 Vol / Q 回到目前書頁"
-        return bat, book_name, book_meta
+        return bat, f"Wi-Fi {KINDLE_IP}", book_name, book_meta
     except Exception as exc:
         print(f"[warn] Kindle SSH telemetry failed: {exc}")
-        return "--%", "Kindle 原生書庫", "按 Vol / Q 返回閱讀"
+        return "--%", f"Wi-Fi {KINDLE_IP}", "Kindle 原生書庫", "按 Vol / Q 返回閱讀"
+
+
+def find_browser():
+    """Find headless Chromium/Chrome/Edge on Linux or Windows."""
+    candidates = [
+        shutil.which("google-chrome"),
+        shutil.which("chromium"),
+        shutil.which("chromium-browser"),
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    ]
+    for c in candidates:
+        if c and os.path.exists(c):
+            return c
+    raise RuntimeError("No Chromium/Chrome/Edge browser found.")
 
 
 def render_png(html_path: Path, png_path: Path):
-    """Render 600x800 PNG using Windows built-in Microsoft Edge headless."""
-    edge_candidates = [
-        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
-    ]
-    edge = next((p for p in edge_candidates if os.path.exists(p)), None)
-    if not edge:
-        raise RuntimeError("Microsoft Edge not found on this machine.")
-
+    """Render 600x800 PNG using headless Chrome or Edge."""
+    browser = find_browser()
     file_url = html_path.resolve().as_uri()
     profile_dir = REPO_ROOT / "dashboard" / ".edge_tmp"
     profile_dir.mkdir(parents=True, exist_ok=True)
+    png_path.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
-        edge,
+        browser,
         "--headless",
         "--no-sandbox",
         "--disable-gpu",
@@ -204,9 +248,9 @@ def render_png(html_path: Path, png_path: Path):
         f"--screenshot={png_path.resolve()}",
         file_url,
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=25)
+    res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
     if not png_path.exists() or png_path.stat().st_size < 1000:
-        raise RuntimeError(f"Edge screenshot failed: {res.stderr}")
+        raise RuntimeError(f"Browser screenshot failed ({browser}): {res.stderr}")
 
 
 def push_png_to_kindle(png_path: Path):
@@ -228,13 +272,27 @@ def push_png_to_kindle(png_path: Path):
         raise RuntimeError(f"Failed pushing PNG: {res.stderr.decode(errors='replace')}")
 
 
+def format_news_html(items):
+    out = []
+    for headline, src in items:
+        src_badge = f'<span class="news-src">{html.escape(src)}</span>' if src else ""
+        out.append(f'<li class="news-item">{html.escape(headline)}{src_badge}</li>')
+    return "".join(out)
+
+
 def main():
-    now = datetime.now()
+    parser = argparse.ArgumentParser(description="Build Kindle 3 Modern Dashboard PNG")
+    parser.add_argument("--cloud", action="store_true", help="Cloud mode (skip Kindle LAN SSH)")
+    parser.add_argument("--no-push", action="store_true", help="Skip pushing PNG to Kindle")
+    parser.add_argument("--out", default=str(DEFAULT_OUTPUT_PNG), help="Output PNG path")
+    args = parser.parse_args()
+
+    now = datetime.now(HKT)
     weekdays = ["一", "二", "三", "四", "五", "六", "日"]
     date_str = f"{now.strftime('%Y/%m/%d')} (週{weekdays[now.weekday()]})"
     time_str = now.strftime("%H:%M")
 
-    print("Fetching live HKO weather, 4 market indices, RTHK news, and Kindle telemetry...")
+    print("Fetching HKO weather, 4 market indices, Google News HK, and World news...")
     weather = get_hko_weather()
     indices = [
         get_index_quote("^HSI", "恒生指數"),
@@ -242,12 +300,19 @@ def main():
         get_index_quote("^GSPC", "S&P 500"),
         get_index_quote("^DJI", "DOW JONES"),
     ]
-    hk_news = get_rss_headlines("https://rthk.hk/rthk/news/rss/c_expressnews_clocal.xml", limit=4)
-    world_news = get_rss_headlines("https://rthk.hk/rthk/news/rss/c_expressnews_cinternational.xml", limit=4)
-    bat_str, book_title, book_meta = get_kindle_live_state()
+    hk_news = get_google_news_hk(limit=6)
+    world_news = get_rss_headlines(WORLD_NEWS_RSS, limit=6)
 
-    bat_num_m = re.search(r"(\d+)", bat_str)
-    bat_num = min(100, max(5, int(bat_num_m.group(1)))) if bat_num_m else 50
+    if args.cloud:
+        bat_str = "雲端同步"
+        bat_num = 100
+        status_tag = "GitHub Actions"
+        book_title = "Kindle 原生書庫"
+        book_meta = "按 Vol / Q 回到目前書頁"
+    else:
+        bat_str, status_tag, book_title, book_meta = get_kindle_live_state()
+        bat_num_m = re.search(r"(\d+)", bat_str)
+        bat_num = min(100, max(5, int(bat_num_m.group(1)))) if bat_num_m else 50
 
     market_html = ""
     for idx in indices:
@@ -260,16 +325,13 @@ def main():
             f'</div>'
         )
 
-    hk_html = "".join(f'<li class="news-item">{html.escape(t)}</li>' for t in hk_news)
-    world_html = "".join(f'<li class="news-item">{html.escape(t)}</li>' for t in world_news)
-
     tpl = TEMPLATE_PATH.read_text(encoding="utf-8")
     replacements = {
         "{{DATE_STR}}": date_str,
         "{{TIME_STR}}": time_str,
         "{{BAT_STR}}": bat_str,
         "{{BAT_NUM}}": str(bat_num),
-        "{{KINDLE_IP}}": KINDLE_IP,
+        "{{STATUS_TAG}}": status_tag,
         "{{WEATHER_STATION}}": weather["station"],
         "{{TEMP_C}}": weather["temp"],
         "{{WEATHER_DESC}}": weather["desc"],
@@ -278,19 +340,20 @@ def main():
         "{{CURRENT_BOOK}}": html.escape(book_title),
         "{{BOOK_META}}": html.escape(book_meta),
         "{{MARKET_CARDS}}": market_html,
-        "{{HK_NEWS_ITEMS}}": hk_html,
-        "{{WORLD_NEWS_ITEMS}}": world_html,
+        "{{HK_NEWS_ITEMS}}": format_news_html(hk_news),
+        "{{WORLD_NEWS_ITEMS}}": format_news_html(world_news),
         "{{UPDATED_AT}}": time_str,
     }
     for k, v in replacements.items():
         tpl = tpl.replace(k, v)
 
+    output_png = Path(args.out)
     RENDERED_HTML.write_text(tpl, encoding="utf-8")
-    render_png(RENDERED_HTML, OUTPUT_PNG)
-    print(f"Rendered {OUTPUT_PNG} ({OUTPUT_PNG.stat().st_size} bytes)")
+    render_png(RENDERED_HTML, output_png)
+    print(f"Rendered {output_png} ({output_png.stat().st_size} bytes)")
 
-    if "--no-push" not in sys.argv:
-        push_png_to_kindle(OUTPUT_PNG)
+    if not args.no_push and not args.cloud:
+        push_png_to_kindle(output_png)
         print("PUSH_DASHBOARD_OK")
 
 

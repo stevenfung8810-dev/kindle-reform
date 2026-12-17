@@ -1,0 +1,38 @@
+name: Update Kindle Dashboard
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Traditional Chinese CJK fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+
+      - name: Build 600x800 Dashboard PNG
+        run: |
+          python3 scripts/build-dashboard.py --cloud --no-push --out /tmp/dashboard.png
+          ls -lh /tmp/dashboard.png
+
+      - name: Publish dashboard.png to dashboard-data branch
+        run: |
+          mkdir -p /tmp/gh-publish
+          cp /tmp/dashboard.png /tmp/gh-publish/dashboard.png
+          cd /tmp/gh-publish
+          git init -b dashboard-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dashboard.png
+          git commit -m "chore(dashboard): update PNG snapshot"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" dashboard-data:dashboard-data
