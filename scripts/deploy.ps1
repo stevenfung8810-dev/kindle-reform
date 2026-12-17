@@ -6,8 +6,6 @@ param(
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $keyPath = Join-Path $repoRoot ".keys\kindle_rsa"
-$scriptPath = Join-Path $repoRoot "src\os.sh"
-$content = Get-Content -Path $scriptPath -Raw
 
 $sshArgs = @(
   "-o", "StrictHostKeyChecking=no",
@@ -18,10 +16,27 @@ if (Test-Path $keyPath) {
   $sshArgs += @("-i", $keyPath)
 }
 
-Write-Host "Deploying src/os.sh to root@${KindleIP}:/mnt/us/modern_os/os.sh ..."
-$content | & ssh @sshArgs "root@$KindleIP" "mkdir -p /mnt/us/modern_os && tr -d '\r' > /mnt/us/modern_os/os.sh && chmod +x /mnt/us/modern_os/os.sh && sh -n /mnt/us/modern_os/os.sh && echo DEPLOY_AND_SYNTAX_OK"
+function Send-File {
+  param([string]$LocalPath, [string]$RemotePath, [switch]$Executable, [switch]$CheckSyntax)
+  $text = Get-Content -Path $LocalPath -Raw
+  $cmd = "tr -d '\r' > $RemotePath"
+  if ($Executable) { $cmd += " && chmod +x $RemotePath" }
+  if ($CheckSyntax) { $cmd += " && sh -n $RemotePath" }
+  $text | & ssh @sshArgs "root@$KindleIP" $cmd
+  if ($LASTEXITCODE -ne 0) { throw "Failed deploying $RemotePath" }
+}
+
+Write-Host "Preparing directories on Kindle ($KindleIP)..."
+& ssh @sshArgs "root@$KindleIP" "mkdir -p /mnt/us/modern_os /mnt/us/books /mnt/us/extensions/modern_os"
+
+Write-Host "Deploying Modern OS v0.3 + safe_run.sh + KUAL launcher..."
+Send-File (Join-Path $repoRoot "src\safe_run.sh") "/mnt/us/modern_os/safe_run.sh" -Executable -CheckSyntax
+Send-File (Join-Path $repoRoot "src\os.sh") "/mnt/us/modern_os/os.sh" -Executable -CheckSyntax
+Send-File (Join-Path $repoRoot "extensions\modern_os\config.xml") "/mnt/us/extensions/modern_os/config.xml"
+Send-File (Join-Path $repoRoot "extensions\modern_os\menu.json") "/mnt/us/extensions/modern_os/menu.json"
+Write-Host "DEPLOY_M1_OK"
 
 if ($Run) {
-  Write-Host "Launching Modern OS on Kindle 3..."
-  & ssh -t @sshArgs "root@$KindleIP" "/mnt/us/modern_os/os.sh"
+  Write-Host "Launching Modern OS v0.3 via safe_run.sh..."
+  & ssh -t @sshArgs "root@$KindleIP" "/mnt/us/modern_os/safe_run.sh"
 }
