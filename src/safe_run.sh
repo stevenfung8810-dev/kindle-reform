@@ -28,7 +28,7 @@ restore_kindle() {
   [ "$RESTORED" -eq 1 ] && return
   RESTORED=1
   rm -f "$LOCK"
-  killall evtest 2>/dev/null || true
+  killall fbink evtest dd 2>/dev/null || true
   lipc-set-prop com.lab126.powerd preventScreenSaver 0 >/dev/null 2>&1 || true
 
   if pidof cvm >/dev/null 2>&1; then

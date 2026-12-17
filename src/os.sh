@@ -38,16 +38,16 @@ trap 'cleanup; exit 0' INT TERM
 
 draw_header() {
   TITLE="$1"
-  [ -z "$TITLE" ] && TITLE="MODERN OS  v0.4"
+  [ -z "$TITLE" ] && TITLE="MODERN OS  v0.4.1"
   BAT=$(gasgauge-info -s 2>/dev/null || echo "--%")
   TIME=$(date +%H:%M)
   IP=$(ifconfig wlan0 2>/dev/null | awk '/inet addr:/{sub(/addr:/,"",$2); print $2}')
   [ -z "$IP" ] && IP="Offline"
 
-  $FBINK -q -k -B WHITE -b
-  $FBINK -q -k top=0,left=0,width=600,height=48 -B BLACK -b
-  $FBINK -q -b -h -t regular=$FONT_B,px=18,top=13,left=20 "$TITLE"
-  $FBINK -q -b -h -t regular=$FONT_R,px=16,top=15,left=295 "$IP  |  $TIME  |  BAT $BAT"
+  $FBINK -q -k -B WHITE -b </dev/null
+  $FBINK -q -k top=0,left=0,width=600,height=48 -B BLACK -b </dev/null
+  $FBINK -q -b -h -t regular=$FONT_B,px=18,top=13,left=20 -- "$TITLE" </dev/null
+  $FBINK -q -b -h -t regular=$FONT_R,px=16,top=15,left=295 -- "$IP  |  $TIME  |  BAT $BAT" </dev/null
 }
 
 draw_home_card() {
@@ -70,7 +70,7 @@ draw_home_card() {
 draw_home() {
   FULL_FLASH="$1"
   SCREEN="home"
-  draw_header "MODERN OS  v0.4"
+  draw_header "MODERN OS  v0.4.1"
   $FBINK -q -b -t regular=$FONT_B,px=38,top=76,left=36 "Welcome, Steven."
   $FBINK -q -b -C GRAY5 -t regular=$FONT_S,px=19,top=128,left=36 "5-Way Up/Down to select  |  Center/Enter to open"
   $FBINK -q -k top=168,left=36,width=528,height=2 -B GRAY8 -b
@@ -131,11 +131,11 @@ draw_library() {
       NAME=$(basename "$FPATH")
       NUM=$((START_LINE + ROW))
       if [ "$ROW" -eq "$LIB_IDX" ]; then
-        $FBINK -q -k top=$Y,left=36,width=528,height=64 -B BLACK -b
-        $FBINK -q -b -h -t regular=$FONT_B,px=19,top=$((Y + 20)),left=52,right=46 "> $NUM. $NAME"
+        $FBINK -q -k top=$Y,left=36,width=528,height=64 -B BLACK -b </dev/null
+        $FBINK -q -b -h -t regular=$FONT_B,px=19,top=$((Y + 20)),left=52,right=46 -- "> $NUM. $NAME" </dev/null
       else
-        $FBINK -q -k top=$Y,left=36,width=528,height=64 -B GRAYE -b
-        $FBINK -q -b -C BLACK -B GRAYE -t regular=$FONT_R,px=19,top=$((Y + 20)),left=52,right=46 "$NUM. $NAME"
+        $FBINK -q -k top=$Y,left=36,width=528,height=64 -B GRAYE -b </dev/null
+        $FBINK -q -b -C BLACK -B GRAYE -t regular=$FONT_R,px=19,top=$((Y + 20)),left=52,right=46 -- "$NUM. $NAME" </dev/null
       fi
       Y=$((Y + 72))
       ROW=$((ROW + 1))
@@ -193,22 +193,19 @@ draw_reader() {
 
   START_L=$(( (READ_PAGE - 1) * LINES_PER_PAGE + 1 ))
   END_L=$(( START_L + LINES_PER_PAGE - 1 ))
-  Y=74
-  sed -n "${START_L},${END_L}p" "$PAGE_CACHE" | while IFS= read -r LINE; do
-    if [ -n "$LINE" ]; then
-      $FBINK -q -b -C BLACK -t regular=$FONT_S,px=21,top=$Y,left=36,right=36 "$LINE"
-    fi
-    Y=$((Y + 30))
-  done
+  PAGE_TEXT=$(sed -n "${START_L},${END_L}p" "$PAGE_CACHE")
+  if [ -n "$PAGE_TEXT" ]; then
+    $FBINK -q -b -C BLACK -t regular=$FONT_S,px=21,top=74,left=36,right=36,bottom=72 -- "$PAGE_TEXT" </dev/null
+  fi
 
-  $FBINK -q -k top=738,left=0,width=600,height=2 -B GRAY8 -b
-  $FBINK -q -k top=740,left=0,width=600,height=60 -B GRAYE -b
-  $FBINK -q -b -C BLACK -B GRAYE -t regular=$FONT_B,px=16,top=760,left=36 "Page $READ_PAGE / $READ_TOTAL"
-  $FBINK -q -b -C GRAY4 -B GRAYE -t regular=$FONT_R,px=15,top=760,left=230 "Page Keys: Turn   Back: Books   [R] Flash"
+  $FBINK -q -k top=738,left=0,width=600,height=2 -B GRAY8 -b </dev/null
+  $FBINK -q -k top=740,left=0,width=600,height=60 -B GRAYE -b </dev/null
+  $FBINK -q -b -C BLACK -B GRAYE -t regular=$FONT_B,px=16,top=760,left=36 -- "Page $READ_PAGE / $READ_TOTAL" </dev/null
+  $FBINK -q -b -C GRAY4 -B GRAYE -t regular=$FONT_R,px=15,top=760,left=230 -- "Page Keys: Turn   Back: Books   [R] Flash" </dev/null
   if [ "$FULL_FLASH" = "1" ]; then
-    $FBINK -q -f -s
+    $FBINK -q -f -s </dev/null
   else
-    $FBINK -q -s
+    $FBINK -q -s </dev/null
   fi
 }
 
