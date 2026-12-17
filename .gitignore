@@ -4,3 +4,4 @@ Thumbs.db
 *.tmp
 *.bak
 local.env
+.keys/
