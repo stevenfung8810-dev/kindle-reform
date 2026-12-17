@@ -1,0 +1,28 @@
+Welcome to Kindle 3 Modern OS (v0.4)
+
+Congratulations! You are reading this directly inside your own 100% custom Linux E-Ink operating system on Kindle 3 (k3g), with zero Amazon UI overhead and zero KOReader dependencies.
+
+--- Page Navigation ---
+
+Use the physical Next Page and Previous Page buttons on either the left or right bezel of your Kindle 3 to flip pages. You can also use the 5-Way D-Pad Left and Right keys.
+
+Press the Back button to return to your Library, Home (or H) to jump to the main dashboard, R (or Menu) for a full E-Ink flash refresh, and Q to return to the stock Kindle OS in under one second while keeping Wi-Fi SSH connected.
+
+--- Architecture Overview ---
+
+1. Safety First (Zero Brick Design)
+Your root filesystem (/) stays strictly read-only at all times. Everything in Modern OS lives inside /mnt/us/modern_os/ and /mnt/us/books/. If anything ever goes wrong, a 15-second power switch hold resets the device cleanly back to stock Kindle OS.
+
+2. Dual-Device Raw Input Engine
+Modern OS reads raw 16-byte Linux input_event structs directly from both /dev/input/event0 (QWERTY keyboard, bezel page buttons, Back, Home) and /dev/input/event1 (5-Way D-Pad). There is zero stdio buffering, so every physical button press responds immediately.
+
+3. Fast Suspend and Resume
+Instead of killing and cold-booting Amazon's Java framework (which takes 25+ seconds and resets firewall rules), safe_run.sh freezes cvm with SIGSTOP on launch and resumes it with SIGCONT on exit.
+
+--- What Comes Next (M3 and M4) ---
+
+In M3, we will set up an ARMv6l static C cross-compilation toolchain on your Windows PC to compile a native zero-latency reader engine with Traditional Chinese (CJK) TrueType rendering and automatic reading-position persistence.
+
+In M4, we will add native EPUB chapter parsing so your entire e-book collection reads smoothly on this classic 600x800 E-Ink screen.
+
+Enjoy building your own OS!

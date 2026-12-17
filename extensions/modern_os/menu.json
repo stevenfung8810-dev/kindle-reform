@@ -5,7 +5,7 @@
       "priority": 0,
       "items": [
         {
-          "name": "Launch Modern OS v0.3",
+          "name": "Launch Modern OS v0.4",
           "priority": 1,
           "action": "/mnt/us/modern_os/safe_run.sh",
           "status": false
