@@ -30,23 +30,22 @@ function Send-File {
 }
 
 Write-Host "Preparing directories on Kindle ($KindleIP)..."
-& ssh @sshArgs "root@$KindleIP" "mkdir -p /mnt/us/modern_os/fonts /mnt/us/modern_os/state /mnt/us/books /mnt/us/extensions/modern_os"
+& ssh @sshArgs "root@$KindleIP" "mkdir -p /mnt/us/modern_os /mnt/us/extensions/modern_os"
 
-Write-Host "Deploying Modern OS v0.5 + safe_run.sh + KUAL launcher + sample books..."
+Write-Host "Deploying Modern Dashboard v1.0 (safe_run + os + hotkey + KUAL)..."
 Send-File (Join-Path $repoRoot "src\safe_run.sh") "/mnt/us/modern_os/safe_run.sh" -Executable -CheckSyntax
 Send-File (Join-Path $repoRoot "src\os.sh") "/mnt/us/modern_os/os.sh" -Executable -CheckSyntax
+Send-File (Join-Path $repoRoot "src\hotkey.sh") "/mnt/us/modern_os/hotkey.sh" -Executable -CheckSyntax
 Send-File (Join-Path $repoRoot "extensions\modern_os\config.xml") "/mnt/us/extensions/modern_os/config.xml"
 Send-File (Join-Path $repoRoot "extensions\modern_os\menu.json") "/mnt/us/extensions/modern_os/menu.json"
 
-$booksDir = Join-Path $repoRoot "books"
-if (Test-Path $booksDir) {
-  Get-ChildItem -Path $booksDir -File | ForEach-Object {
-    Send-File $_.FullName "/mnt/us/books/$($_.Name)"
-  }
-}
-Write-Host "DEPLOY_M25_OK"
+Write-Host "Restarting Volume Hotkey daemon on Kindle..."
+$startCmd = 'if [ -f /tmp/modern_os_hotkey.pid ]; then kill $(cat /tmp/modern_os_hotkey.pid) 2>/dev/null || true; rm -f /tmp/modern_os_hotkey.pid; fi; killall dd 2>/dev/null || true; sh /mnt/us/modern_os/hotkey.sh </dev/null >/dev/null 2>&1 & sleep 1; echo HOTKEY_PID=$(cat /tmp/modern_os_hotkey.pid 2>/dev/null)'
+& ssh @sshArgs "root@$KindleIP" $startCmd
+
+Write-Host "DEPLOY_DASHBOARD_V1_OK"
 
 if ($Run) {
-  Write-Host "Launching Modern OS v0.5 via safe_run.sh..."
+  Write-Host "Opening Modern Dashboard v1.0..."
   & ssh -t @sshArgs "root@$KindleIP" "/mnt/us/modern_os/safe_run.sh"
 }

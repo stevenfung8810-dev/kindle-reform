@@ -6,3 +6,7 @@ Thumbs.db
 local.env
 .keys/
 Microsoft/
+dashboard/.edge_tmp/
+dashboard/rendered.html
+dashboard/dashboard.png
+

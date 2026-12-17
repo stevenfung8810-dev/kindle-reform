@@ -1,13 +1,19 @@
 {
   "items": [
     {
-      "name": "Modern OS",
+      "name": "Modern Dashboard",
       "priority": 0,
       "items": [
         {
-          "name": "Launch Modern OS v0.6 (Hybrid)",
+          "name": "Open Dashboard v1.0",
           "priority": 1,
           "action": "/mnt/us/modern_os/safe_run.sh",
+          "status": false
+        },
+        {
+          "name": "Enable Volume Hotkey",
+          "priority": 2,
+          "action": "/mnt/us/modern_os/hotkey.sh &",
           "status": false
         }
       ]
