@@ -315,12 +315,12 @@ def find_browser():
 
 def render_one(args):
     browser, html_path, png_path, profile_dir = args
-    profile_dir.mkdir(parents=True, exist_ok=True)
     png_path.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
         browser,
         "--headless",
         "--no-sandbox",
+        "--disable-dev-shm-usage",
         "--disable-gpu",
         "--disable-extensions",
         "--disable-background-networking",
@@ -332,10 +332,28 @@ def render_one(args):
         f"--screenshot={png_path.resolve()}",
         html_path.resolve().as_uri(),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
-    if not png_path.exists() or png_path.stat().st_size < 1000:
-        raise RuntimeError(f"Screenshot failed for {png_path.name}: {res.stderr}")
-    return png_path
+    last_err = None
+    for attempt in range(1, 3):
+        if attempt > 1:
+            shutil.rmtree(profile_dir, ignore_errors=True)
+        profile_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            res = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=60,
+            )
+            if png_path.exists() and png_path.stat().st_size >= 1000:
+                return png_path
+            last_err = RuntimeError(f"Screenshot failed for {png_path.name}: {res.stderr}")
+        except subprocess.TimeoutExpired as exc:
+            last_err = exc
+        if attempt < 2:
+            print(f"[warn] Render {png_path.name} failed on attempt {attempt} ({last_err}); retrying...")
+    raise last_err
 
 
 def render_quote_cards(quotes):
@@ -515,7 +533,7 @@ def main():
         tasks.append((browser, ah_path, ap_path, WORK_DIR / f"prof_{letter.lower()}"))
 
     print(f"Rendering {len(tasks)} PNG pages in parallel...")
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(render_one, tasks))
 
     # Pack into single uncompressed tar bundle for instant Kindle extraction
